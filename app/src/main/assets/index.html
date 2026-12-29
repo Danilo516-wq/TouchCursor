@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;padding:18px;background:#0f1220;color:#eef;font:16px system-ui}
+section{background:#1a1f35;border-radius:20px;padding:16px;margin:14px 0;animation:in .4s both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+button,select{font:600 17px system-ui;width:100%;min-height:54px;border:0;border-radius:14px;background:#2a3150;color:#fff;transition:.2s}
+button:active{transform:scale(.97)} .main{background:#7c5cff}
+input[type=range]{width:100%;height:40px;accent-color:#7c5cff} input[type=color]{width:100%;height:54px}
+label{display:block;margin:12px 0 4px} small{color:#aab}
+</style>
+<h1>Touch Cursor</h1>
+<section><p id="st"></p><button class="main" id="toggle"></button><p></p><button id="perm">Abrir Accesibilidad</button>
+<p><small>Este permiso permite mostrar el cursor sobre otras apps y enviar un toque cuando pulsas Clic. No lee tu pantalla.</small></p></section>
+<section>
+<label>Apariencia</label><select id="shape"><option value="arrow">Flecha</option><option value="circle">Círculo</option><option value="cross">Mira</option></select>
+<label>Color</label><input type="color" id="color" value="#7c5cff">
+<label>Tamaño</label><input type="range" id="size" min="32" max="96" value="48">
+<label>Opacidad</label><input type="range" id="alpha" min="30" max="100" value="100">
+<label>Velocidad</label><input type="range" id="speed" min="0.5" max="3" step="0.1" value="1.4">
+<label>Sensibilidad</label><input type="range" id="sens" min="1" max="10" value="8">
+</section>
+<section><button id="test">Zona de prueba: 0 clics</button></section>
+<script>
+const $=id=>document.getElementById(id), ids=['shape','color','size','alpha','speed','sens'];
+const cfg=JSON.parse(Android.load()); let n=0;
+ids.forEach(i=>{if(cfg[i]!==undefined)$(i).value=cfg[i];
+ $(i).oninput=()=>Android.save(JSON.stringify(Object.fromEntries(ids.map(k=>[k,$(k).value]))))});
+function refresh(){const r=Android.ready(),a=Android.active();
+ $('st').textContent=!r?'⚠️ Falta activar el servicio de accesibilidad':a?'🟢 Cursor activo':'⚪ Cursor apagado';
+ $('toggle').textContent=r&&a?'Desactivar cursor':'Activar cursor';}
+$('toggle').onclick=()=>{if(!Android.ready()){Android.setActive(true);Android.openSettings();return}
+ Android.setActive(!Android.active());setTimeout(refresh,150)};
+$('perm').onclick=()=>Android.openSettings();
+$('test').onclick=()=>$('test').textContent='Zona de prueba: '+(++n)+' clics';
+refresh();setInterval(refresh,1000);
+</script></html>
